@@ -1,0 +1,24 @@
+# Videos, player pictures and projects are private. Never commit them.
+*.mp4
+*.mov
+*.MOV
+*.mkv
+*.wav
+*.jpg
+*.jpeg
+*.png
+*.onnx
+*.npz
+project.json
+players/
+stories/
+work/
+models/
+tmp/
+
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.idea/
+.vscode/

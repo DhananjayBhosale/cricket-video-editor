@@ -1,0 +1,24 @@
+{
+  "name": "cricket-video-editor",
+  "owner": {
+    "name": "Dhananjay Bhosale"
+  },
+  "metadata": {
+    "description": "An agent skill that turns a long fixed-camera cricket recording into short vertical stories of one player.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "cricket-video-editor",
+      "source": "./",
+      "strict": false,
+      "description": "Makes short vertical batting and catching stories of one named player from a long cricket recording: finds the hits by sound, finds the player by clothes and ball list, zooms, slows catches down and checks the result. Runs on your own computer.",
+      "version": "0.1.0",
+      "repository": "https://github.com/DhananjayBhosale/cricket-video-editor",
+      "license": "MIT",
+      "category": "media",
+      "keywords": ["cricket", "video-editing", "highlights", "reels", "sports", "ffmpeg", "opencv"],
+      "skills": ["./skills/cricket-video-editor"]
+    }
+  ]
+}
