@@ -1,6 +1,6 @@
 ---
 name: cricket-video-editor
-description: Make a short vertical cricket story (8 to 20 s) of one named player, batting or catching, from a long recording of a fixed vertical phone camera, with zoom on the action, half-speed catches and an optional score strip. One command finds the player by clothes, shirt number, position and ball list; no face recognition. Use when the user asks for cricket clips, highlights, a reel or a story of a named player or of themselves. Do not use for horizontal video, live streams, or other sports.
+description: Make a short vertical cricket story (8 to 20 s) of one named player, batting or catching, from a long recording of a fixed vertical phone camera, with still frames (a zoom only on request), half-speed catches and an optional score strip. One command finds the player by clothes, shirt number, position and ball list; no face recognition. Use when the user asks for cricket clips, highlights, a reel or a story of a named player or of themselves. Do not use for horizontal video, live streams, or other sports.
 argument-hint: "[player name] [match] [batting|catches] [fast|careful] [recording or project folder]"
 ---
 
@@ -79,6 +79,7 @@ Example: `CC auto "PLAYER" --match 5 --kind catch --choose A=4 B=2 --catch A=0.9
 | Wish | Do |
 |---|---|
 | shorter or longer | `--seconds 10` |
+| with a zoom | `--zoom` |
 | without one ball | `--skip ID` |
 | only sixes | `--kind bat --runs 6` |
 | other order or time | edit `stories/NAME/story.json`, then `CC render NAME`, `CC finish NAME`, `CC check NAME` |
@@ -115,7 +116,8 @@ A list of points moves the camera smoothly; do not add more points than needed.
 | Start | 0.5 s before the hit, first shot 0.7 s | 0.6 s before the hit |
 | End | 0.4 s after the ball meets the net, last shot 0.8 s | 1.5 s of real time after the catch |
 | Speed | normal | half speed for about 1 s round the catch, else normal |
-| Zoom | slow push-in to 1.3x, starts at the hit | one move to the catcher, finished before the ball arrives |
+| Frame | still, the widest view | still, just wide enough for the batter and the catcher |
+| Only with `--zoom` | slow push-in to 1.3x, starts at the hit | one move to the catcher, finished before the ball arrives |
 | Cuts | hard cuts | one unbroken take from bat to hands |
 | Score strip changes | when the ball meets the net | just after the catch |
 
@@ -128,8 +130,9 @@ Sound: only the raw match sound at the same moment, moved by the measured delay;
 Times are seconds after the hit. Windows are `[centre x, centre y, width]` in levelled recording pixels.
 
 - both: `contact` (picture time of the hit), `crack` (sound time of the hit), `pre`, `from` (widest window), `what`, `ref`
-- batting: `net`, `post`, `push` [start, end of zoom], `to` (last window)
-- catch: `catch`, `end`, `slow` [from, to], `zoom` [from, to], `w` (width at the catcher), `him`, `lead` [[t, dx]], `lift` [[t, dy]]
+- both: `still` (the one window of a still shot; change it to frame closer). Without `still` the shot zooms and needs the zoom fields
+- batting: `net`, `post`; zoom: `push` [start, end of zoom], `to` (last window)
+- catch: `catch`, `end`, `slow` [from, to], `him`; zoom: `zoom` [from, to], `w` (width at the catcher), `lead` [[t, dx]], `lift` [[t, dy]]
   (`lift` below 0 leaves room above him for the ball)
 
 ## How far to trust it

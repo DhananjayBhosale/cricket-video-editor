@@ -430,6 +430,17 @@ def cmd_points(a):
 
 
 # ---------------------------------------------------------------- plan
+def still(P, c, wide, him, end):
+    """One fixed window for a catch: the batter at the crease and every place of the catcher, never enlarged past the recording's own pixels."""
+    x, y, h = P.view(c["rec"], c["contact"])["crease"]
+    t = np.arange(-.2, end, .05)
+    X, Y = [np.interp(t, [k[0] for k in him], [k[j] for k in him]) for j in (1, 2)]
+    x0, x1 = min(x - .45 * h, X.min() - .2 * h), max(x + .45 * h, X.max() + .2 * h)
+    y0, y1 = min(y - 1.15 * h, Y.min() - .35 * h), max(y + .1 * h, Y.max() + .2 * h)
+    w = float(np.clip(max(x1 - x0, (y1 - y0) * OW / OH), min(OW, wide[2]), wide[2]))
+    return [round((x0 + x1) / 2), round((y0 + y1) / 2), round(w)]
+
+
 def cmd_plan(a):
     P = Project(a.project)
     C = {c["id"]: c for c in load(cand_file(P, a.player), [])}
@@ -445,17 +456,25 @@ def cmd_plan(a):
         last = i == use[-1]
         if c["kind"] == "bat":
             net = float(nets.get(i) or c.get("net_found") or stop(f"{i}: when does the ball meet the net? Give --net {i}=SECONDS"))
-            w = round(wide[2] / 1.325)
-            x = c.get("batter_x") or wide[0]
-            while margin(P, c["rec"], c["contact"], x, wide[1] - 290, w) < 8 and abs(x - wide[0]) > 4:
-                x += 4 if x < wide[0] else -4
-            s |= dict(net=net, pre=.7 if i == use[0] else .5, post=round(net + (.8 if last else .4), 2), push=[0, 1.0], to=[round(x), wide[1] - 290, w])
+            s |= dict(net=net, pre=.7 if i == use[0] else .5, post=round(net + (.8 if last else .4), 2))
+            if a.zoom:
+                w = round(wide[2] / 1.325)
+                x = c.get("batter_x") or wide[0]
+                while margin(P, c["rec"], c["contact"], x, wide[1] - 290, w) < 8 and abs(x - wide[0]) > 4:
+                    x += 4 if x < wide[0] else -4
+                s |= dict(push=[0, 1.0], to=[round(x), wide[1] - 290, w])
+            else:
+                s |= dict(still=wide)
         else:
             if "him" not in c:
                 stop(f"{i}: run identify first")
             k = float(catches.get(i) or c.get("catch_found") or stop(f"{i}: when is the catch? Give --catch {i}=SECONDS"))
-            s |= dict(catch=k, pre=.6, end=round(k + 1.5, 2), slow=[round(k - .33, 2), round(k + .2, 2)], zoom=[round(min(-.2, max(.3, k - .32) - .8), 2), round(max(.3, k - .32), 2)],
-                      w=round(wide[2] / 5.9), him=c["him"], lead=[[0, 0]], lift=[[0, -45], [k - .2, -45], [k + .3, -15]])
+            s |= dict(catch=k, pre=.6, end=round(k + 1.5, 2), slow=[round(k - .33, 2), round(k + .2, 2)], him=c["him"])
+            if a.zoom:
+                s |= dict(zoom=[round(min(-.2, max(.3, k - .32) - .8), 2), round(max(.3, k - .32), 2)], w=round(wide[2] / 5.9),
+                          lead=[[0, 0]], lift=[[0, -45], [k - .2, -45], [k + .3, -15]])
+            else:
+                s |= dict(still=still(P, c, wide, c["him"], k + 1.5))
         S.append(s | {"from": wide})
     f = P.out("stories", a.story, "story.json")
     if os.path.exists(f) and not a.replace:
@@ -523,13 +542,14 @@ def main():
     add("identify", ("player", opt), ("--match", opt), ("--only", opt), ("--choose", many), ("--film", dict(action="store_true")))
     add("points", ("rec", opt), ("start", dict(type=float)), ("end", dict(type=float)), ("--at", opt), ("--w", dict(type=float, default=500)),
         ("--every", dict(type=int, default=4)), ("--hit", dict(type=float)))
-    add("plan", ("story", opt), ("player", opt), ("--use", dict(required=True)), ("--match", opt), ("--net", many), ("--catch", many), ("--replace", dict(action="store_true")))
+    add("plan", ("story", opt), ("player", opt), ("--use", dict(required=True)), ("--match", opt), ("--net", many), ("--catch", many),
+        ("--zoom", dict(action="store_true")), ("--replace", dict(action="store_true")))
     add("render", ("story", opt), ("ids", dict(nargs="?")))
     add("finish", ("story", opt), ("--draft", dict(action="store_true")))
     add("check", ("story", opt))
     add("auto", ("player", opt), ("--match", opt), ("--kind", dict(choices=["bat", "catch"])), ("--mode", dict(choices=["compute", "ai"], default="compute")),
         ("--seconds", dict(type=float, default=14)), ("--runs", dict(type=int, default=4)), ("--time", many), ("--story", opt), ("--mix", dict(action="store_true")),
-        ("--choose", many), ("--him", many), ("--catch", many), ("--net", many), ("--skip", opt), ("--draft", dict(action="store_true")), ("--replace", dict(action="store_true")))
+        ("--choose", many), ("--him", many), ("--catch", many), ("--net", many), ("--skip", opt), ("--zoom", dict(action="store_true")), ("--draft", dict(action="store_true")), ("--replace", dict(action="store_true")))
     a = p.parse_args()
     if a.cmd == "auto":
         from auto import cmd_auto

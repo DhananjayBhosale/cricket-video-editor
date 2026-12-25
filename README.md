@@ -14,7 +14,7 @@ You get a finished 8 to 20 second video. It works with Claude Code and with othe
 2. **Finds the player.** It compares clothes, build and position, and uses your ball list when you have one. There is no face recognition.
 3. **Follows the ball**, to know when it meets the net and who catches it.
 4. **Cuts.** A batting shot starts half a second before the hit and stops just after the ball meets the net. A catch is one unbroken take.
-5. **Zooms.** A slow push-in for batting. For a catch, the picture moves to the fielder before the ball arrives.
+5. **Frames.** Each shot has one still frame. A catch is framed so that the batter and the fielder both fit. Ask for a zoom if you want one.
 6. **Slows down** only about one second round a catch. The rest is normal speed.
 7. **Keeps the real match sound.** It adds no music and no effects.
 8. **Checks the result** and makes one review page, so you can confirm that it is the right player.
@@ -23,7 +23,7 @@ The video is 1080x1920 at 30 fps. If you have a score strip, you get one version
 
 ## What you need
 
-- A **vertical** recording from a phone that does not move, at about 30 fps, with sound. 4K is best, because the zoom needs it.
+- A **vertical** recording from a phone that does not move, at about 30 fps, with sound. 4K is best, because catches are cropped closer.
 - The camera behind the batter, as in turf or box cricket with a net.
 - Python 3.10 or newer, and `ffmpeg` with `ffprobe` (version 5.1 or newer).
 - A few GB of free memory and disk space.
@@ -72,7 +72,8 @@ The first time, the agent sets up a project folder and measures your camera. Aft
 | You say | You get |
 |---|---|
 | `Player One match 1, batting` | the best fours and sixes |
-| `Player One match 1, catches` | the catches, with a zoom and slow motion |
+| `Player One match 1, catches` | the catches, in slow motion |
+| `Player One match 1, catches with zoom` | the picture moves to the fielder before the ball arrives |
 | `Player One match 1, one mixed story, 10 seconds` | both in one short video |
 | `only sixes` | a story without fours |
 | `leave out the second ball` | the same story without it |

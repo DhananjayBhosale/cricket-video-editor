@@ -126,7 +126,7 @@ def cmd_auto(a):
             name = f"{base}-{n}"
         ids = [c["id"] for c in use]
         guess = [c["id"] for c in use if c["kind"] == "bat" and c["id"] not in nets and not c.get("net_found")]
-        cmd_plan(N(project=a.project, player=a.player, story=name, match=None, use=",".join(ids), replace=a.replace,
+        cmd_plan(N(project=a.project, player=a.player, story=name, match=None, use=",".join(ids), zoom=a.zoom, replace=a.replace,
                    net=[f"{c['id']}={net_time(c, nets)}" for c in use if c["kind"] == "bat"],
                    catch=[f"{c['id']}={c['catch_found']}" for c in use if c["kind"] == "catch"]))
         q = N(project=a.project, story=name, ids=None, draft=a.draft)

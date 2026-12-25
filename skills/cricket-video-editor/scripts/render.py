@@ -21,6 +21,13 @@ def inside(P, r, t, win):
     stop(f"window {win} is too wide for this picture")
 
 
+def held(P, s, p, pos):
+    """A window that never moves: positions, windows, times and the output frame of the hit."""
+    t = np.interp(pos, np.arange(len(p)), p)
+    win = np.repeat([inside(P, s["rec"], s["contact"], s["still"])], len(pos), 0).astype(float)
+    return pos, win, t, float(np.interp(s["contact"], t, np.arange(len(pos))))
+
+
 def timeline(P, s):
     """Which native frame (fractions = in-between pictures) and which window belongs to every output frame."""
     r, tc = s["rec"], s["contact"]
@@ -29,6 +36,8 @@ def timeline(P, s):
         kc = int(np.argmin(abs(p - tc)))
         n0 = round(s["pre"] * FPS)
         pos = np.arange(kc - n0, kc - n0 + round((s["pre"] + s["post"]) * FPS), dtype=float)
+        if "still" in s:
+            return p, *held(P, s, p, pos)
         a, b = np.array(s["from"], float), np.array(s["to"], float)
         z0, z1 = s.get("push", [0, 1.0])
         e = ease(((np.arange(len(pos)) - n0) / FPS - z0) / (z1 - z0))
@@ -53,6 +62,8 @@ def timeline(P, s):
             pos.append(x)
             x += 1
         pos = np.array(pos)
+        if "still" in s:
+            return p, *held(P, s, p, pos)
         dt = np.interp(pos, np.arange(len(p)), p) - tc
         g = np.arange(-1.5, s["end"] + 1.5, 1 / 300)
         f = lambda K, j: np.interp(dt, g, gaussian_filter1d(np.interp(g, [k[0] for k in K], [k[j] for k in K]), 27))   # 0.09 s
